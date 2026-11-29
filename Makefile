@@ -1,0 +1,30 @@
+CC      = gcc
+CFLAGS  = -Wall -Wextra -std=gnu99 -O2
+LDLIBS  = -lm
+LEX     = flex
+YACC    = bison
+TARGET  = minilang
+
+OBJS    = main.o parser.tab.o lex.yy.o
+
+all: $(TARGET)
+
+$(TARGET): $(OBJS)
+	$(CC) $(CFLAGS) -o $@ $(OBJS) $(LDLIBS)
+
+parser.tab.c parser.tab.h: parser.y
+	$(YACC) -d -o parser.tab.c $<
+
+lex.yy.c: lexer.l parser.tab.h
+	$(LEX) -o $@ $<
+
+lex.yy.o: lex.yy.c
+	$(CC) $(CFLAGS) -Wno-unused-function -c -o $@ $<
+
+parser.tab.o: parser.tab.c
+main.o: main.c
+
+clean:
+	rm -f $(TARGET) lex.yy.c parser.tab.c parser.tab.h parser.output *.o
+
+.PHONY: all clean
