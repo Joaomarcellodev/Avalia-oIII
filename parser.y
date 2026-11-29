@@ -1,4 +1,5 @@
 %{
+#include <math.h>
 #include <stdio.h>
 
 int yylex(void);
@@ -15,7 +16,8 @@ void yyerror(const char *message);
 %type <number> expr
 
 %left '+' '-'
-%left '*' '/'
+%left '*' '/' '%'
+%right UMINUS
 
 %%
 
@@ -35,6 +37,8 @@ expr
     | expr '-' expr     { $$ = $1 - $3; }
     | expr '*' expr     { $$ = $1 * $3; }
     | expr '/' expr     { $$ = $1 / $3; }
+    | expr '%' expr     { $$ = fmod($1, $3); }
+    | '-' expr %prec UMINUS { $$ = -$2; }
     | '(' expr ')'      { $$ = $2; }
     ;
 
