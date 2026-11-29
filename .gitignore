@@ -1,0 +1,17 @@
+# Build artifacts
+*.o
+lex.yy.c
+parser.tab.c
+parser.tab.h
+parser.output
+minilang
+*.zip
+
+# Assignment statement
+*.pdf
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
