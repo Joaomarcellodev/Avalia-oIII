@@ -2,6 +2,7 @@
 
 %{
 #include <stdlib.h>
+#include <string.h>
 
 #include "parser.tab.h"
 
@@ -14,16 +15,20 @@ static int line_number = 1;
 %}
 
 DIGIT   [0-9]
+LETTER  [A-Za-z_]
 
 %%
 
 {DIGIT}+("."{DIGIT}+)?  { yylval.number = atof(yytext); return NUMBER; }
+
+{LETTER}({LETTER}|{DIGIT})*  { yylval.name = strdup(yytext); return IDENT; }
 
 "+"     { return '+'; }
 "-"     { return '-'; }
 "*"     { return '*'; }
 "/"     { return '/'; }
 "%"     { return '%'; }
+"="     { return '='; }
 "("     { return '('; }
 ")"     { return ')'; }
 

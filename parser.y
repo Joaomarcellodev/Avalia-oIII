@@ -1,5 +1,6 @@
 %{
 #include <stdio.h>
+#include <stdlib.h>
 
 #include "ast.h"
 
@@ -15,15 +16,18 @@ void yyerror(const char *message);
 
 %union {
     double number;
+    char *name;
     Ast *node;
 }
 
 %token <number> NUMBER
+%token <name> IDENT
 %token NEWLINE
 
 %type <node> expr
 
 %destructor { ast_free($$); } <node>
+%destructor { free($$); } <name>
 
 %left '+' '-'
 %left '*' '/' '%'
