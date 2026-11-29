@@ -24,7 +24,7 @@ void yyerror(const char *message);
 %token <name> IDENT
 %token NEWLINE
 
-%type <node> expr
+%type <node> stmt expr
 
 %destructor { ast_free($$); } <node>
 %destructor { free($$); } <name>
@@ -42,7 +42,12 @@ program
 
 line
     : NEWLINE
-    | expr NEWLINE      { printf("= %g\n", ast_eval($1)); ast_free($1); }
+    | stmt NEWLINE      { ast_exec($1); ast_free($1); }
+    ;
+
+stmt
+    : IDENT '=' expr    { $$ = ast_assign(symtab_lookup($1), $3, @2.first_line); free($1); }
+    | expr              { $$ = ast_expr_stmt($1, @1.first_line); }
     ;
 
 expr
@@ -53,6 +58,7 @@ expr
     | expr '/' expr     { $$ = ast_binary('/', $1, $3, @2.first_line); }
     | expr '%' expr     { $$ = ast_binary('%', $1, $3, @2.first_line); }
     | '-' expr %prec UMINUS { $$ = ast_negate($2, @1.first_line); }
+    | IDENT             { $$ = ast_variable(symtab_lookup($1), @1.first_line); free($1); }
     | '(' expr ')'      { $$ = $2; }
     ;
 
