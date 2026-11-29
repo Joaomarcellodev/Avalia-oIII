@@ -1,19 +1,29 @@
 %{
-#include <math.h>
 #include <stdio.h>
+
+#include "ast.h"
 
 int yylex(void);
 void yyerror(const char *message);
 %}
 
+%code requires {
+#include "ast.h"
+}
+
+%locations
+
 %union {
     double number;
+    Ast *node;
 }
 
 %token <number> NUMBER
 %token NEWLINE
 
-%type <number> expr
+%type <node> expr
+
+%destructor { ast_free($$); } <node>
 
 %left '+' '-'
 %left '*' '/' '%'
@@ -28,17 +38,17 @@ program
 
 line
     : NEWLINE
-    | expr NEWLINE      { printf("= %g\n", $1); }
+    | expr NEWLINE      { printf("= %g\n", ast_eval($1)); ast_free($1); }
     ;
 
 expr
-    : NUMBER            { $$ = $1; }
-    | expr '+' expr     { $$ = $1 + $3; }
-    | expr '-' expr     { $$ = $1 - $3; }
-    | expr '*' expr     { $$ = $1 * $3; }
-    | expr '/' expr     { $$ = $1 / $3; }
-    | expr '%' expr     { $$ = fmod($1, $3); }
-    | '-' expr %prec UMINUS { $$ = -$2; }
+    : NUMBER            { $$ = ast_number($1, @1.first_line); }
+    | expr '+' expr     { $$ = ast_binary('+', $1, $3, @2.first_line); }
+    | expr '-' expr     { $$ = ast_binary('-', $1, $3, @2.first_line); }
+    | expr '*' expr     { $$ = ast_binary('*', $1, $3, @2.first_line); }
+    | expr '/' expr     { $$ = ast_binary('/', $1, $3, @2.first_line); }
+    | expr '%' expr     { $$ = ast_binary('%', $1, $3, @2.first_line); }
+    | '-' expr %prec UMINUS { $$ = ast_negate($2, @1.first_line); }
     | '(' expr ')'      { $$ = $2; }
     ;
 
@@ -46,5 +56,5 @@ expr
 
 void yyerror(const char *message)
 {
-    fprintf(stderr, "Erro: %s\n", message);
+    fprintf(stderr, "Erro na linha %d: %s\n", yylloc.first_line, message);
 }

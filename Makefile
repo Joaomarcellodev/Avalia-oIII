@@ -18,10 +18,10 @@ parser.tab.c parser.tab.h: parser.y
 lex.yy.c: lexer.l parser.tab.h
 	$(LEX) -o $@ $<
 
-lex.yy.o: lex.yy.c
+lex.yy.o: lex.yy.c parser.tab.h
 	$(CC) $(CFLAGS) -Wno-unused-function -c -o $@ $<
 
-parser.tab.o: parser.tab.c
+parser.tab.o: parser.tab.c ast.h
 main.o: main.c
 ast.o: ast.c ast.h
 
