@@ -43,6 +43,31 @@ Ast *ast_negate(Ast *operand, int line)
     return node;
 }
 
+Ast *ast_variable(Symbol *symbol, int line)
+{
+    Ast *node = ast_new(NODE_VARIABLE, line);
+
+    node->symbol = symbol;
+    return node;
+}
+
+Ast *ast_assign(Symbol *symbol, Ast *value, int line)
+{
+    Ast *node = ast_new(NODE_ASSIGN, line);
+
+    node->symbol = symbol;
+    node->left = value;
+    return node;
+}
+
+Ast *ast_expr_stmt(Ast *expr, int line)
+{
+    Ast *node = ast_new(NODE_EXPR_STMT, line);
+
+    node->left = expr;
+    return node;
+}
+
 static double eval_binary(const Ast *node)
 {
     double left = ast_eval(node->left);
@@ -68,8 +93,29 @@ double ast_eval(const Ast *node)
         return eval_binary(node);
     case NODE_NEGATE:
         return -ast_eval(node->left);
+    case NODE_VARIABLE:
+        return node->symbol->value;
+    default:
+        break;
     }
+    fprintf(stderr, "internal error: node %d is not an expression\n", node->type);
     return 0.0;
+}
+
+void ast_exec(const Ast *node)
+{
+    switch (node->type) {
+    case NODE_ASSIGN:
+        node->symbol->value = ast_eval(node->left);
+        node->symbol->defined = 1;
+        break;
+    case NODE_EXPR_STMT:
+        printf("= %g\n", ast_eval(node->left));
+        break;
+    default:
+        fprintf(stderr, "internal error: node %d is not a statement\n", node->type);
+        break;
+    }
 }
 
 void ast_free(Ast *node)

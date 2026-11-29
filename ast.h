@@ -1,11 +1,16 @@
 #ifndef AST_H
 #define AST_H
 
+#include "symtab.h"
+
 /* Kinds of nodes of the abstract syntax tree. */
 typedef enum {
     NODE_NUMBER,    /* numeric literal                         */
     NODE_BINARY,    /* binary operation: left op right         */
-    NODE_NEGATE     /* unary minus applied to left             */
+    NODE_NEGATE,    /* unary minus applied to left             */
+    NODE_VARIABLE,  /* reference to a variable                 */
+    NODE_ASSIGN,    /* symbol = left                           */
+    NODE_EXPR_STMT  /* expression whose value is displayed     */
 } NodeType;
 
 typedef struct Ast {
@@ -13,6 +18,7 @@ typedef struct Ast {
     int line;               /* source line, used in error messages */
     int op;                 /* operator of binary nodes            */
     double number;          /* value of numeric literals           */
+    Symbol *symbol;         /* variable used or assigned           */
     struct Ast *left;
     struct Ast *right;
 } Ast;
@@ -20,9 +26,15 @@ typedef struct Ast {
 Ast *ast_number(double value, int line);
 Ast *ast_binary(int op, Ast *left, Ast *right, int line);
 Ast *ast_negate(Ast *operand, int line);
+Ast *ast_variable(Symbol *symbol, int line);
+Ast *ast_assign(Symbol *symbol, Ast *value, int line);
+Ast *ast_expr_stmt(Ast *expr, int line);
 
 /* Evaluates an expression tree and returns its value. */
 double ast_eval(const Ast *node);
+
+/* Executes a statement. */
+void ast_exec(const Ast *node);
 
 /* Releases a tree and all of its children. */
 void ast_free(Ast *node);
