@@ -5,7 +5,7 @@ LEX     = flex
 YACC    = bison
 TARGET  = minilang
 
-OBJS    = main.o parser.tab.o lex.yy.o
+OBJS    = main.o parser.tab.o lex.yy.o ast.o
 
 all: $(TARGET)
 
@@ -23,6 +23,7 @@ lex.yy.o: lex.yy.c
 
 parser.tab.o: parser.tab.c
 main.o: main.c
+ast.o: ast.c ast.h
 
 clean:
 	rm -f $(TARGET) lex.yy.c parser.tab.c parser.tab.h parser.output *.o

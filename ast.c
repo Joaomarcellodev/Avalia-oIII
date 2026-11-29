@@ -1,0 +1,82 @@
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+#include "ast.h"
+
+static Ast *ast_new(NodeType type, int line)
+{
+    Ast *node = calloc(1, sizeof *node);
+
+    if (node == NULL) {
+        perror("calloc");
+        exit(EXIT_FAILURE);
+    }
+    node->type = type;
+    node->line = line;
+    return node;
+}
+
+Ast *ast_number(double value, int line)
+{
+    Ast *node = ast_new(NODE_NUMBER, line);
+
+    node->number = value;
+    return node;
+}
+
+Ast *ast_binary(int op, Ast *left, Ast *right, int line)
+{
+    Ast *node = ast_new(NODE_BINARY, line);
+
+    node->op = op;
+    node->left = left;
+    node->right = right;
+    return node;
+}
+
+Ast *ast_negate(Ast *operand, int line)
+{
+    Ast *node = ast_new(NODE_NEGATE, line);
+
+    node->left = operand;
+    return node;
+}
+
+static double eval_binary(const Ast *node)
+{
+    double left = ast_eval(node->left);
+    double right = ast_eval(node->right);
+
+    switch (node->op) {
+    case '+': return left + right;
+    case '-': return left - right;
+    case '*': return left * right;
+    case '/': return left / right;
+    case '%': return fmod(left, right);
+    }
+    fprintf(stderr, "internal error: unknown operator %d\n", node->op);
+    return 0.0;
+}
+
+double ast_eval(const Ast *node)
+{
+    switch (node->type) {
+    case NODE_NUMBER:
+        return node->number;
+    case NODE_BINARY:
+        return eval_binary(node);
+    case NODE_NEGATE:
+        return -ast_eval(node->left);
+    }
+    return 0.0;
+}
+
+void ast_free(Ast *node)
+{
+    if (node == NULL)
+        return;
+    ast_free(node->left);
+    ast_free(node->right);
+    free(node);
+}
