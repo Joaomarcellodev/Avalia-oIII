@@ -56,6 +56,7 @@ LETTER  [A-Za-z_]
 \"([^"\\\n]|\\.)*\"  { yylval.text = unescape(yytext + 1, yyleng - 2); return STRING; }
 
 "print" { return PRINT; }
+"if"    { return IF; }
 
 {LETTER}({LETTER}|{DIGIT})*  { yylval.name = strdup(yytext); return IDENT; }
 

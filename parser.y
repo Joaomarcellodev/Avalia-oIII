@@ -25,10 +25,10 @@ void yyerror(const char *message);
 %token <name> IDENT
 %token <text> STRING
 %token NEWLINE
-%token PRINT
+%token PRINT IF
 %token EQ NE LE GE
 
-%type <node> stmt print_args print_arg expr
+%type <node> stmt simple_stmt if_stmt print_args print_arg expr
 
 %destructor { ast_free($$); } <node>
 %destructor { free($$); } <name> <text>
@@ -51,6 +51,24 @@ line
     ;
 
 stmt
+    : simple_stmt
+    | if_stmt
+    ;
+
+/*
+ * The body of an if holds a single assignment or print statement. It may
+ * be written on the same line as the condition or on the following line.
+ */
+if_stmt
+    : IF expr opt_newlines simple_stmt  { $$ = ast_if($2, $4, @1.first_line); }
+    ;
+
+opt_newlines
+    : /* empty */
+    | opt_newlines NEWLINE
+    ;
+
+simple_stmt
     : IDENT '=' expr    { $$ = ast_assign(symtab_lookup($1), $3, @2.first_line); free($1); }
     | PRINT print_args  { $$ = ast_print($2, @1.first_line); }
     ;
