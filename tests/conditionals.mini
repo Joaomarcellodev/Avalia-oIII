@@ -1,0 +1,33 @@
+a = 9
+b = 3
+c = 7
+
+parcial = a + b
+
+if parcial > c
+    print "aprovado"
+
+if parcial < c
+    print "reprovado"
+
+total = 3
+
+if parcial > 5
+      total = total + 1
+
+print "total =", total
+
+if a == 9 print "a vale", a
+if a != 9 print "nunca impresso"
+if b <= 3 b = b * 10
+if b >= 31 print "nunca impresso"
+print "b =", b
+
+if a - 9
+    print "zero é falso"
+if a - 8
+    print "diferente de zero é verdadeiro"
+
+if parcial > c
+
+    print "linhas em branco antes do corpo"
