@@ -5,6 +5,15 @@
 
 #include "ast.h"
 
+/* Name and number of arguments of each built-in function. */
+static const struct {
+    const char *name;
+    int arity;
+} builtins[] = {
+    [BUILTIN_SQRT] = { "sqrt", 1 },
+    [BUILTIN_POW]  = { "pow",  2 },
+};
+
 /* Set when the evaluation of the current statement fails. */
 static int failed;
 
@@ -115,6 +124,15 @@ Ast *ast_if(Ast *condition, Ast *body, int line)
     return node;
 }
 
+Ast *ast_call(Builtin function, Ast *arguments, int line)
+{
+    Ast *node = ast_new(NODE_CALL, line);
+
+    node->op = function;
+    node->left = arguments;
+    return node;
+}
+
 Ast *ast_append(Ast *list, Ast *item)
 {
     Ast *last = list;
@@ -150,6 +168,34 @@ static double eval_binary(const Ast *node)
     return 0.0;
 }
 
+static double eval_call(const Ast *node)
+{
+    double args[2];
+    int count = 0;
+    const Ast *argument;
+
+    for (argument = node->left; argument != NULL; argument = argument->next)
+        count++;
+
+    if (count != builtins[node->op].arity) {
+        runtime_error(node->line, "a função '%s' espera %d argumento(s), mas recebeu %d",
+                      builtins[node->op].name, builtins[node->op].arity, count);
+        return 0.0;
+    }
+
+    count = 0;
+    for (argument = node->left; argument != NULL; argument = argument->next)
+        args[count++] = ast_eval(argument);
+
+    switch ((Builtin) node->op) {
+    case BUILTIN_SQRT:
+        return sqrt(args[0]);
+    case BUILTIN_POW:
+        return pow(args[0], args[1]);
+    }
+    return 0.0;
+}
+
 double ast_eval(const Ast *node)
 {
     switch (node->type) {
@@ -165,6 +211,8 @@ double ast_eval(const Ast *node)
             return 0.0;
         }
         return node->symbol->value;
+    case NODE_CALL:
+        return eval_call(node);
     default:
         break;
     }

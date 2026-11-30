@@ -12,7 +12,8 @@ typedef enum {
     NODE_ASSIGN,    /* symbol = left                           */
     NODE_STRING,    /* string literal, only valid inside print */
     NODE_PRINT,     /* print statement, left is the first argument */
-    NODE_IF         /* if left is true, executes right         */
+    NODE_IF,        /* if left is true, executes right         */
+    NODE_CALL       /* built-in function op applied to left    */
 } NodeType;
 
 /*
@@ -26,16 +27,22 @@ enum {
     OP_GE           /* >= */
 };
 
+/* Built-in mathematical functions. */
+typedef enum {
+    BUILTIN_SQRT,
+    BUILTIN_POW
+} Builtin;
+
 typedef struct Ast {
     NodeType type;
     int line;               /* source line, used in error messages */
-    int op;                 /* operator of binary nodes            */
+    int op;                 /* operator or built-in function       */
     double number;          /* value of numeric literals           */
     char *text;             /* contents of string literals         */
     Symbol *symbol;         /* variable used or assigned           */
     struct Ast *left;
     struct Ast *right;
-    struct Ast *next;       /* next item of a list (print arguments) */
+    struct Ast *next;       /* next item of a list (arguments)     */
 } Ast;
 
 Ast *ast_number(double value, int line);
@@ -46,6 +53,7 @@ Ast *ast_assign(Symbol *symbol, Ast *value, int line);
 Ast *ast_string(char *text, int line);
 Ast *ast_print(Ast *arguments, int line);
 Ast *ast_if(Ast *condition, Ast *body, int line);
+Ast *ast_call(Builtin function, Ast *arguments, int line);
 
 /* Appends item to the end of the list and returns the list. */
 Ast *ast_append(Ast *list, Ast *item);
