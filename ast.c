@@ -1,8 +1,37 @@
 #include <math.h>
+#include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "ast.h"
+
+/* Set when the evaluation of the current statement fails. */
+static int failed;
+
+/* Number of runtime errors reported since the program started. */
+static int error_count;
+
+static void runtime_error(int line, const char *format, ...)
+{
+    va_list args;
+
+    /* Only the first error of a statement is reported. */
+    if (failed)
+        return;
+    failed = 1;
+    error_count++;
+
+    fprintf(stderr, "Erro na linha %d: ", line);
+    va_start(args, format);
+    vfprintf(stderr, format, args);
+    va_end(args);
+    fputc('\n', stderr);
+}
+
+int ast_error_count(void)
+{
+    return error_count;
+}
 
 static Ast *ast_new(NodeType type, int line)
 {
@@ -94,6 +123,10 @@ double ast_eval(const Ast *node)
     case NODE_NEGATE:
         return -ast_eval(node->left);
     case NODE_VARIABLE:
+        if (!node->symbol->defined) {
+            runtime_error(node->line, "variável '%s' não definida", node->symbol->name);
+            return 0.0;
+        }
         return node->symbol->value;
     default:
         break;
@@ -104,13 +137,21 @@ double ast_eval(const Ast *node)
 
 void ast_exec(const Ast *node)
 {
+    double value;
+
+    failed = 0;
     switch (node->type) {
     case NODE_ASSIGN:
-        node->symbol->value = ast_eval(node->left);
-        node->symbol->defined = 1;
+        value = ast_eval(node->left);
+        if (!failed) {
+            node->symbol->value = value;
+            node->symbol->defined = 1;
+        }
         break;
     case NODE_EXPR_STMT:
-        printf("= %g\n", ast_eval(node->left));
+        value = ast_eval(node->left);
+        if (!failed)
+            printf("= %g\n", value);
         break;
     default:
         fprintf(stderr, "internal error: node %d is not a statement\n", node->type);

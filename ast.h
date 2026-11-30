@@ -36,6 +36,9 @@ double ast_eval(const Ast *node);
 /* Executes a statement. */
 void ast_exec(const Ast *node);
 
+/* Number of runtime errors reported so far. */
+int ast_error_count(void);
+
 /* Releases a tree and all of its children. */
 void ast_free(Ast *node);
 
