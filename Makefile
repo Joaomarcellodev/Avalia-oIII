@@ -26,7 +26,10 @@ main.o: main.c ast.h symtab.h
 ast.o: ast.c ast.h symtab.h
 symtab.o: symtab.c symtab.h
 
+test: $(TARGET)
+	sh tests/run_tests.sh
+
 clean:
 	rm -f $(TARGET) lex.yy.c parser.tab.c parser.tab.h parser.output *.o
 
-.PHONY: all clean
+.PHONY: all test clean
