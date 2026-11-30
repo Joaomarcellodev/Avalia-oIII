@@ -22,7 +22,7 @@ lex.yy.o: lex.yy.c parser.tab.h ast.h symtab.h
 	$(CC) $(CFLAGS) -Wno-unused-function -c -o $@ $<
 
 parser.tab.o: parser.tab.c ast.h symtab.h
-main.o: main.c
+main.o: main.c ast.h symtab.h
 ast.o: ast.c ast.h symtab.h
 symtab.o: symtab.c symtab.h
 
