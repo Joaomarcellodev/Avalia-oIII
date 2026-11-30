@@ -25,8 +25,9 @@ void yyerror(const char *message);
 %token <name> IDENT
 %token <text> STRING
 %token NEWLINE
+%token PRINT
 
-%type <node> stmt expr
+%type <node> stmt print_arg expr
 
 %destructor { ast_free($$); } <node>
 %destructor { free($$); } <name> <text>
@@ -49,7 +50,13 @@ line
 
 stmt
     : IDENT '=' expr    { $$ = ast_assign(symtab_lookup($1), $3, @2.first_line); free($1); }
+    | PRINT print_arg   { $$ = ast_print($2, @1.first_line); }
     | expr              { $$ = ast_expr_stmt($1, @1.first_line); }
+    ;
+
+print_arg
+    : STRING            { $$ = ast_string($1, @1.first_line); }
+    | expr
     ;
 
 expr
