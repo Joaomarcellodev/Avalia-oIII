@@ -14,6 +14,17 @@ typedef enum {
     NODE_PRINT      /* print statement, left is the first argument */
 } NodeType;
 
+/*
+ * Operators made of more than one character. Single character operators
+ * use the character itself as code.
+ */
+enum {
+    OP_EQ = 256,    /* == */
+    OP_NE,          /* != */
+    OP_LE,          /* <= */
+    OP_GE           /* >= */
+};
+
 typedef struct Ast {
     NodeType type;
     int line;               /* source line, used in error messages */

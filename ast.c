@@ -129,6 +129,13 @@ static double eval_binary(const Ast *node)
     case '*': return left * right;
     case '/': return left / right;
     case '%': return fmod(left, right);
+    /* Comparisons evaluate to 1 when true and 0 when false. */
+    case '<':   return left < right;
+    case '>':   return left > right;
+    case OP_LE: return left <= right;
+    case OP_GE: return left >= right;
+    case OP_EQ: return left == right;
+    case OP_NE: return left != right;
     }
     fprintf(stderr, "internal error: unknown operator %d\n", node->op);
     return 0.0;

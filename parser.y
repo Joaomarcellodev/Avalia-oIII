@@ -33,6 +33,7 @@ void yyerror(const char *message);
 %destructor { ast_free($$); } <node>
 %destructor { free($$); } <name> <text>
 
+%nonassoc '<' '>' LE GE EQ NE
 %left '+' '-'
 %left '*' '/' '%'
 %right UMINUS
@@ -71,6 +72,12 @@ expr
     | expr '*' expr     { $$ = ast_binary('*', $1, $3, @2.first_line); }
     | expr '/' expr     { $$ = ast_binary('/', $1, $3, @2.first_line); }
     | expr '%' expr     { $$ = ast_binary('%', $1, $3, @2.first_line); }
+    | expr '<' expr     { $$ = ast_binary('<', $1, $3, @2.first_line); }
+    | expr '>' expr     { $$ = ast_binary('>', $1, $3, @2.first_line); }
+    | expr LE expr      { $$ = ast_binary(OP_LE, $1, $3, @2.first_line); }
+    | expr GE expr      { $$ = ast_binary(OP_GE, $1, $3, @2.first_line); }
+    | expr EQ expr      { $$ = ast_binary(OP_EQ, $1, $3, @2.first_line); }
+    | expr NE expr      { $$ = ast_binary(OP_NE, $1, $3, @2.first_line); }
     | '-' expr %prec UMINUS { $$ = ast_negate($2, @1.first_line); }
     | IDENT             { $$ = ast_variable(symtab_lookup($1), @1.first_line); free($1); }
     | '(' expr ')'      { $$ = $2; }
