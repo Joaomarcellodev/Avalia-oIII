@@ -17,17 +17,19 @@ void yyerror(const char *message);
 %union {
     double number;
     char *name;
+    char *text;
     Ast *node;
 }
 
 %token <number> NUMBER
 %token <name> IDENT
+%token <text> STRING
 %token NEWLINE
 
 %type <node> stmt expr
 
 %destructor { ast_free($$); } <node>
-%destructor { free($$); } <name>
+%destructor { free($$); } <name> <text>
 
 %left '+' '-'
 %left '*' '/' '%'
