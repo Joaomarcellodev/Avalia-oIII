@@ -106,6 +106,15 @@ Ast *ast_print(Ast *arguments, int line)
     return node;
 }
 
+Ast *ast_if(Ast *condition, Ast *body, int line)
+{
+    Ast *node = ast_new(NODE_IF, line);
+
+    node->left = condition;
+    node->right = body;
+    return node;
+}
+
 Ast *ast_append(Ast *list, Ast *item)
 {
     Ast *last = list;
@@ -222,6 +231,12 @@ void ast_exec(const Ast *node)
         break;
     case NODE_PRINT:
         exec_print(node);
+        break;
+    case NODE_IF:
+        /* Any value other than zero is true. */
+        value = ast_eval(node->left);
+        if (!failed && value != 0.0)
+            ast_exec(node->right);
         break;
     default:
         fprintf(stderr, "internal error: node %d is not a statement\n", node->type);
