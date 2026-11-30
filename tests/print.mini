@@ -1,0 +1,8 @@
+nome = 10
+print "Texto simples"
+print nome
+print "Valor:", nome
+print "Soma:", nome + 5, "Dobro:", nome * 2
+print "Tab\tseparado", "aspas \"internas\"", "barra \\"
+print 1, 2, 3, 4, 5
+print "Raiz de 2 =", 1.4142135623
