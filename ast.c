@@ -118,14 +118,6 @@ Ast *ast_append(Ast *list, Ast *item)
     return list;
 }
 
-Ast *ast_expr_stmt(Ast *expr, int line)
-{
-    Ast *node = ast_new(NODE_EXPR_STMT, line);
-
-    node->left = expr;
-    return node;
-}
-
 static double eval_binary(const Ast *node)
 {
     double left = ast_eval(node->left);
@@ -220,11 +212,6 @@ void ast_exec(const Ast *node)
             node->symbol->value = value;
             node->symbol->defined = 1;
         }
-        break;
-    case NODE_EXPR_STMT:
-        value = ast_eval(node->left);
-        if (!failed)
-            printf("= %g\n", value);
         break;
     case NODE_PRINT:
         exec_print(node);

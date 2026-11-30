@@ -51,7 +51,6 @@ line
 stmt
     : IDENT '=' expr    { $$ = ast_assign(symtab_lookup($1), $3, @2.first_line); free($1); }
     | PRINT print_args  { $$ = ast_print($2, @1.first_line); }
-    | expr              { $$ = ast_expr_stmt($1, @1.first_line); }
     ;
 
 print_args

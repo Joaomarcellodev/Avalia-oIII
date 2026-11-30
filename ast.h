@@ -11,7 +11,6 @@ typedef enum {
     NODE_VARIABLE,  /* reference to a variable                 */
     NODE_ASSIGN,    /* symbol = left                           */
     NODE_STRING,    /* string literal, only valid inside print */
-    NODE_EXPR_STMT, /* expression whose value is displayed     */
     NODE_PRINT      /* print statement, left is the first argument */
 } NodeType;
 
@@ -33,7 +32,6 @@ Ast *ast_negate(Ast *operand, int line);
 Ast *ast_variable(Symbol *symbol, int line);
 Ast *ast_assign(Symbol *symbol, Ast *value, int line);
 Ast *ast_string(char *text, int line);
-Ast *ast_expr_stmt(Ast *expr, int line);
 Ast *ast_print(Ast *arguments, int line);
 
 /* Appends item to the end of the list and returns the list. */
