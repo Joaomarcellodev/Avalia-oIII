@@ -10,7 +10,9 @@ typedef enum {
     NODE_NEGATE,    /* unary minus applied to left             */
     NODE_VARIABLE,  /* reference to a variable                 */
     NODE_ASSIGN,    /* symbol = left                           */
-    NODE_EXPR_STMT  /* expression whose value is displayed     */
+    NODE_STRING,    /* string literal, only valid inside print */
+    NODE_EXPR_STMT, /* expression whose value is displayed     */
+    NODE_PRINT      /* print statement, left is the argument   */
 } NodeType;
 
 typedef struct Ast {
@@ -18,6 +20,7 @@ typedef struct Ast {
     int line;               /* source line, used in error messages */
     int op;                 /* operator of binary nodes            */
     double number;          /* value of numeric literals           */
+    char *text;             /* contents of string literals         */
     Symbol *symbol;         /* variable used or assigned           */
     struct Ast *left;
     struct Ast *right;
@@ -28,7 +31,9 @@ Ast *ast_binary(int op, Ast *left, Ast *right, int line);
 Ast *ast_negate(Ast *operand, int line);
 Ast *ast_variable(Symbol *symbol, int line);
 Ast *ast_assign(Symbol *symbol, Ast *value, int line);
+Ast *ast_string(char *text, int line);
 Ast *ast_expr_stmt(Ast *expr, int line);
+Ast *ast_print(Ast *argument, int line);
 
 /* Evaluates an expression tree and returns its value. */
 double ast_eval(const Ast *node);

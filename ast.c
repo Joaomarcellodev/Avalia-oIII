@@ -89,6 +89,23 @@ Ast *ast_assign(Symbol *symbol, Ast *value, int line)
     return node;
 }
 
+/* Takes ownership of text. */
+Ast *ast_string(char *text, int line)
+{
+    Ast *node = ast_new(NODE_STRING, line);
+
+    node->text = text;
+    return node;
+}
+
+Ast *ast_print(Ast *argument, int line)
+{
+    Ast *node = ast_new(NODE_PRINT, line);
+
+    node->left = argument;
+    return node;
+}
+
 Ast *ast_expr_stmt(Ast *expr, int line)
 {
     Ast *node = ast_new(NODE_EXPR_STMT, line);
@@ -135,6 +152,29 @@ double ast_eval(const Ast *node)
     return 0.0;
 }
 
+static void print_number(double value)
+{
+    printf("%.10g", value);
+}
+
+static void exec_print(const Ast *node)
+{
+    const Ast *argument = node->left;
+    double value = 0.0;
+
+    if (argument->type != NODE_STRING) {
+        value = ast_eval(argument);
+        if (failed)
+            return;
+    }
+
+    if (argument->type == NODE_STRING)
+        fputs(argument->text, stdout);
+    else
+        print_number(value);
+    putchar('\n');
+}
+
 void ast_exec(const Ast *node)
 {
     double value;
@@ -153,6 +193,9 @@ void ast_exec(const Ast *node)
         if (!failed)
             printf("= %g\n", value);
         break;
+    case NODE_PRINT:
+        exec_print(node);
+        break;
     default:
         fprintf(stderr, "internal error: node %d is not a statement\n", node->type);
         break;
@@ -165,5 +208,6 @@ void ast_free(Ast *node)
         return;
     ast_free(node->left);
     ast_free(node->right);
+    free(node->text);
     free(node);
 }
