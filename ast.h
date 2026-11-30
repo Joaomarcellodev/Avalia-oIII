@@ -12,7 +12,7 @@ typedef enum {
     NODE_ASSIGN,    /* symbol = left                           */
     NODE_STRING,    /* string literal, only valid inside print */
     NODE_EXPR_STMT, /* expression whose value is displayed     */
-    NODE_PRINT      /* print statement, left is the argument   */
+    NODE_PRINT      /* print statement, left is the first argument */
 } NodeType;
 
 typedef struct Ast {
@@ -24,6 +24,7 @@ typedef struct Ast {
     Symbol *symbol;         /* variable used or assigned           */
     struct Ast *left;
     struct Ast *right;
+    struct Ast *next;       /* next item of a list (print arguments) */
 } Ast;
 
 Ast *ast_number(double value, int line);
@@ -33,7 +34,10 @@ Ast *ast_variable(Symbol *symbol, int line);
 Ast *ast_assign(Symbol *symbol, Ast *value, int line);
 Ast *ast_string(char *text, int line);
 Ast *ast_expr_stmt(Ast *expr, int line);
-Ast *ast_print(Ast *argument, int line);
+Ast *ast_print(Ast *arguments, int line);
+
+/* Appends item to the end of the list and returns the list. */
+Ast *ast_append(Ast *list, Ast *item);
 
 /* Evaluates an expression tree and returns its value. */
 double ast_eval(const Ast *node);

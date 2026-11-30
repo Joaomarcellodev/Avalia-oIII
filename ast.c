@@ -98,12 +98,24 @@ Ast *ast_string(char *text, int line)
     return node;
 }
 
-Ast *ast_print(Ast *argument, int line)
+Ast *ast_print(Ast *arguments, int line)
 {
     Ast *node = ast_new(NODE_PRINT, line);
 
-    node->left = argument;
+    node->left = arguments;
     return node;
+}
+
+Ast *ast_append(Ast *list, Ast *item)
+{
+    Ast *last = list;
+
+    if (list == NULL)
+        return item;
+    while (last->next != NULL)
+        last = last->next;
+    last->next = item;
+    return list;
 }
 
 Ast *ast_expr_stmt(Ast *expr, int line)
@@ -157,22 +169,43 @@ static void print_number(double value)
     printf("%.10g", value);
 }
 
+/*
+ * Prints the arguments separated by a space and followed by a line break.
+ * Every expression is evaluated before anything is written, so a failing
+ * argument does not leave a half printed line.
+ */
 static void exec_print(const Ast *node)
 {
-    const Ast *argument = node->left;
-    double value = 0.0;
+    const Ast *argument;
+    double *values;
+    int count = 0, i = 0;
 
-    if (argument->type != NODE_STRING) {
-        value = ast_eval(argument);
-        if (failed)
-            return;
+    for (argument = node->left; argument != NULL; argument = argument->next)
+        count++;
+
+    values = malloc(count * sizeof *values);
+    if (values == NULL) {
+        perror("malloc");
+        exit(EXIT_FAILURE);
     }
 
-    if (argument->type == NODE_STRING)
-        fputs(argument->text, stdout);
-    else
-        print_number(value);
-    putchar('\n');
+    for (argument = node->left; argument != NULL; argument = argument->next, i++)
+        if (argument->type != NODE_STRING)
+            values[i] = ast_eval(argument);
+
+    if (!failed) {
+        i = 0;
+        for (argument = node->left; argument != NULL; argument = argument->next, i++) {
+            if (i > 0)
+                putchar(' ');
+            if (argument->type == NODE_STRING)
+                fputs(argument->text, stdout);
+            else
+                print_number(values[i]);
+        }
+        putchar('\n');
+    }
+    free(values);
 }
 
 void ast_exec(const Ast *node)
@@ -208,6 +241,7 @@ void ast_free(Ast *node)
         return;
     ast_free(node->left);
     ast_free(node->right);
+    ast_free(node->next);
     free(node->text);
     free(node);
 }
