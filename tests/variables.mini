@@ -1,0 +1,14 @@
+a = 9
+b = 3
+c = 7
+parcial = a + b
+print parcial
+print parcial - c
+total = 3
+total = total + 1
+print total
+media_final = (a + b + c) / 3
+print media_final
+x1 = 2
+x2 = x1 * x1
+print x2
