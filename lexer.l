@@ -64,6 +64,12 @@ LETTER  [A-Za-z_]
 "*"     { return '*'; }
 "/"     { return '/'; }
 "%"     { return '%'; }
+"=="    { return EQ; }
+"!="    { return NE; }
+"<="    { return LE; }
+">="    { return GE; }
+"<"     { return '<'; }
+">"     { return '>'; }
 "="     { return '='; }
 ","     { return ','; }
 "("     { return '('; }

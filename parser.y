@@ -26,6 +26,7 @@ void yyerror(const char *message);
 %token <text> STRING
 %token NEWLINE
 %token PRINT
+%token EQ NE LE GE
 
 %type <node> stmt print_args print_arg expr
 
