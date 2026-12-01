@@ -1,0 +1,14 @@
+a = 10
+print "antes dos erros"
+print indefinida
+b = a / 0
+print "b não foi criada, então o próximo print falha"
+print b
+print a % 0
+print sqrt(-1)
+print pow(0, -1)
+print pow(-8, 0.5)
+print sqrt(1, 2)
+print pow(2)
+if c > 1 print "condição com variável indefinida"
+print "o programa continua após erros:", a

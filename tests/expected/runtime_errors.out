@@ -1,0 +1,13 @@
+antes dos erros
+Erro na linha 3: variável 'indefinida' não definida
+Erro na linha 4: divisão por zero
+b não foi criada, então o próximo print falha
+Erro na linha 6: variável 'b' não definida
+Erro na linha 7: divisão por zero
+Erro na linha 8: raiz quadrada de número negativo (-1)
+Erro na linha 9: pow(0, -1) não possui resultado real
+Erro na linha 10: pow(-8, 0.5) não possui resultado real
+Erro na linha 11: a função 'sqrt' espera 1 argumento(s), mas recebeu 2
+Erro na linha 12: a função 'pow' espera 2 argumento(s), mas recebeu 1
+Erro na linha 13: variável 'c' não definida
+o programa continua após erros: 10
