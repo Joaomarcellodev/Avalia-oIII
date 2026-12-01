@@ -1,8 +1,11 @@
 %{
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "ast.h"
+
+extern char *yytext;
 
 int yylex(void);
 void yyerror(const char *message);
@@ -20,6 +23,7 @@ int syntax_error_count(void);
 }
 
 %locations
+%define parse.error custom
 
 %union {
     double number;
@@ -29,13 +33,17 @@ int syntax_error_count(void);
     Ast *node;
 }
 
-%token <number> NUMBER
-%token <name> IDENT
-%token <text> STRING
-%token <function> FUNCTION
-%token NEWLINE
-%token PRINT IF
-%token EQ NE LE GE
+%token <number> NUMBER     "número"
+%token <name> IDENT        "identificador"
+%token <text> STRING       "texto"
+%token <function> FUNCTION "função"
+%token NEWLINE             "fim de linha"
+%token PRINT               "'print'"
+%token IF                  "'if'"
+%token EQ                  "'=='"
+%token NE                  "'!='"
+%token LE                  "'<='"
+%token GE                  "'>='"
 
 %type <node> stmt simple_stmt if_stmt print_args print_arg expr args arg_list
 
@@ -127,6 +135,55 @@ arg_list
 int syntax_error_count(void)
 {
     return syntax_errors;
+}
+
+/* Name of a token as shown in error messages, without quotes. */
+static void print_symbol(FILE *out, yysymbol_kind_t symbol)
+{
+    const char *name = yysymbol_name(symbol);
+    size_t length = strlen(name);
+
+    if (symbol == YYSYMBOL_YYEOF)
+        fputs("fim do programa", out);
+    else if (symbol == YYSYMBOL_YYUNDEF)
+        fputs("caractere inválido", out);
+    else if (length >= 2 && name[0] == '"')
+        fprintf(out, "%.*s", (int) (length - 2), name + 1);
+    else
+        fputs(name, out);
+}
+
+/*
+ * Reports a syntax error in portuguese, naming the unexpected token and up
+ * to four tokens that would have been accepted in its place.
+ */
+static int yyreport_syntax_error(const yypcontext_t *context)
+{
+    enum { MAX_EXPECTED = 4 };
+    yysymbol_kind_t expected[MAX_EXPECTED];
+    yysymbol_kind_t unexpected = yypcontext_token(context);
+    int count = yypcontext_expected_tokens(context, expected, MAX_EXPECTED);
+
+    syntax_errors++;
+    fflush(stdout);
+    fprintf(stderr, "Erro na linha %d: erro de sintaxe", yypcontext_location(context)->first_line);
+
+    if (unexpected != YYSYMBOL_YYEMPTY) {
+        fputs(", ", stderr);
+        print_symbol(stderr, unexpected);
+        if (unexpected == YYSYMBOL_IDENT || unexpected == YYSYMBOL_NUMBER
+            || unexpected == YYSYMBOL_YYUNDEF)
+            fprintf(stderr, " '%s'", yytext);
+        fputs(" inesperado", stderr);
+    }
+
+    /* count is zero when there are too many possibilities to list. */
+    for (int i = 0; i < count; i++) {
+        fputs(i == 0 ? "; esperado: " : " ou ", stderr);
+        print_symbol(stderr, expected[i]);
+    }
+    fputc('\n', stderr);
+    return 0;
 }
 
 void yyerror(const char *message)
