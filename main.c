@@ -4,10 +4,10 @@
 #include <unistd.h>
 
 #include "ast.h"
+#include "parser.tab.h"
 #include "symtab.h"
 
 extern FILE *yyin;
-extern int yyparse(void);
 extern int yylex_destroy(void);
 
 static void print_usage(FILE *out, const char *program)
@@ -52,5 +52,7 @@ int main(int argc, char *argv[])
     yylex_destroy();
     symtab_free();
 
-    return status == 0 && ast_error_count() == 0 ? EXIT_SUCCESS : EXIT_FAILURE;
+    if (status != 0 || syntax_error_count() > 0 || ast_error_count() > 0)
+        return EXIT_FAILURE;
+    return EXIT_SUCCESS;
 }

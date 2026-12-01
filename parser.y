@@ -6,10 +6,17 @@
 
 int yylex(void);
 void yyerror(const char *message);
+
+static int syntax_errors;
 %}
 
 %code requires {
 #include "ast.h"
+}
+
+%code provides {
+/* Number of syntax errors reported while parsing. */
+int syntax_error_count(void);
 }
 
 %locations
@@ -50,6 +57,7 @@ program
 line
     : NEWLINE
     | stmt NEWLINE      { ast_exec($1); ast_free($1); }
+    | error NEWLINE     { yyerrok; /* skips the rest of the line */ }
     ;
 
 stmt
@@ -116,8 +124,14 @@ arg_list
 
 %%
 
+int syntax_error_count(void)
+{
+    return syntax_errors;
+}
+
 void yyerror(const char *message)
 {
+    syntax_errors++;
     fflush(stdout);
     fprintf(stderr, "Erro na linha %d: %s\n", yylloc.first_line, message);
 }
