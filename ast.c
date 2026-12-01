@@ -154,8 +154,13 @@ static double eval_binary(const Ast *node)
     case '+': return left + right;
     case '-': return left - right;
     case '*': return left * right;
-    case '/': return left / right;
-    case '%': return fmod(left, right);
+    case '/':
+    case '%':
+        if (right == 0.0) {
+            runtime_error(node->line, "divisão por zero");
+            return 0.0;
+        }
+        return node->op == '/' ? left / right : fmod(left, right);
     /* Comparisons evaluate to 1 when true and 0 when false. */
     case '<':   return left < right;
     case '>':   return left > right;
