@@ -30,7 +30,7 @@ void yyerror(const char *message);
 %token PRINT IF
 %token EQ NE LE GE
 
-%type <node> stmt simple_stmt if_stmt print_args print_arg expr args
+%type <node> stmt simple_stmt if_stmt print_args print_arg expr args arg_list
 
 %destructor { ast_free($$); } <node>
 %destructor { free($$); } <name> <text>
@@ -106,8 +106,12 @@ expr
 
 args
     : /* empty */       { $$ = NULL; }
-    | expr
-    | args ',' expr     { $$ = ast_append($1, $3); }
+    | arg_list
+    ;
+
+arg_list
+    : expr
+    | arg_list ',' expr { $$ = ast_append($1, $3); }
     ;
 
 %%
