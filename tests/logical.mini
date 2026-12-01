@@ -1,0 +1,19 @@
+# Operadores lógicos (funcionalidade adicional)
+nota = 7.5
+faltas = 4
+
+if nota >= 7 and faltas <= 10
+    print "aprovado por nota e frequência"
+
+if nota < 5 or faltas > 10
+    print "nunca impresso"
+
+if not nota < 7
+    print "nota não é menor que 7"
+
+print 1 and 0, 1 or 0, not 0, not 5
+print 1 or 0 and 0
+print (1 or 0) and 0
+
+# O lado direito só é avaliado quando necessário.
+print 0 and indefinida, 1 or indefinida
