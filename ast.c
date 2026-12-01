@@ -247,6 +247,15 @@ static void print_number(double value)
 }
 
 /*
+ * A word without quotes that is not a variable is printed as text, as in
+ * "print aprovado" from the example of the assignment.
+ */
+static int is_bare_word(const Ast *argument)
+{
+    return argument->type == NODE_VARIABLE && !argument->symbol->defined;
+}
+
+/*
  * Prints the arguments separated by a space and followed by a line break.
  * Every expression is evaluated before anything is written, so a failing
  * argument does not leave a half printed line.
@@ -267,7 +276,7 @@ static void exec_print(const Ast *node)
     }
 
     for (argument = node->left; argument != NULL; argument = argument->next, i++)
-        if (argument->type != NODE_STRING)
+        if (argument->type != NODE_STRING && !is_bare_word(argument))
             values[i] = ast_eval(argument);
 
     if (!failed) {
@@ -277,6 +286,8 @@ static void exec_print(const Ast *node)
                 putchar(' ');
             if (argument->type == NODE_STRING)
                 fputs(argument->text, stdout);
+            else if (is_bare_word(argument))
+                fputs(argument->symbol->name, stdout);
             else
                 print_number(values[i]);
         }

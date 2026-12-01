@@ -1,9 +1,9 @@
 a = 10
 print "antes dos erros"
-print indefinida
+print indefinida + 1
 b = a / 0
 print "b não foi criada, então o próximo print falha"
-print b
+print b * 2
 print a % 0
 print sqrt(-1)
 print pow(0, -1)
