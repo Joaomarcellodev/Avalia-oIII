@@ -57,6 +57,9 @@ LETTER  [A-Za-z_]
 
 "print" { return PRINT; }
 "if"    { return IF; }
+"and"   { return AND; }
+"or"    { return OR; }
+"not"   { return NOT; }
 "sqrt"  { yylval.function = BUILTIN_SQRT; return FUNCTION; }
 "pow"   { yylval.function = BUILTIN_POW; return FUNCTION; }
 
