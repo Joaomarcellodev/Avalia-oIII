@@ -57,6 +57,8 @@ LETTER  [A-Za-z_]
 
 "print" { return PRINT; }
 "if"    { return IF; }
+"sqrt"  { yylval.function = BUILTIN_SQRT; return FUNCTION; }
+"pow"   { yylval.function = BUILTIN_POW; return FUNCTION; }
 
 {LETTER}({LETTER}|{DIGIT})*  { yylval.name = strdup(yytext); return IDENT; }
 

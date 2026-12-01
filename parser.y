@@ -18,17 +18,19 @@ void yyerror(const char *message);
     double number;
     char *name;
     char *text;
+    Builtin function;
     Ast *node;
 }
 
 %token <number> NUMBER
 %token <name> IDENT
 %token <text> STRING
+%token <function> FUNCTION
 %token NEWLINE
 %token PRINT IF
 %token EQ NE LE GE
 
-%type <node> stmt simple_stmt if_stmt print_args print_arg expr
+%type <node> stmt simple_stmt if_stmt print_args print_arg expr args
 
 %destructor { ast_free($$); } <node>
 %destructor { free($$); } <name> <text>
@@ -98,7 +100,14 @@ expr
     | expr NE expr      { $$ = ast_binary(OP_NE, $1, $3, @2.first_line); }
     | '-' expr %prec UMINUS { $$ = ast_negate($2, @1.first_line); }
     | IDENT             { $$ = ast_variable(symtab_lookup($1), @1.first_line); free($1); }
+    | FUNCTION '(' args ')' { $$ = ast_call($1, $3, @1.first_line); }
     | '(' expr ')'      { $$ = $2; }
+    ;
+
+args
+    : /* empty */       { $$ = NULL; }
+    | expr
+    | args ',' expr     { $$ = ast_append($1, $3); }
     ;
 
 %%
