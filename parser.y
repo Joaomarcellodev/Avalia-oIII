@@ -24,6 +24,7 @@ int syntax_error_count(void);
 
 %locations
 %define parse.error custom
+%define parse.lac full
 
 %union {
     double number;

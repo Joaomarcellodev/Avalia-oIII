@@ -1,9 +1,9 @@
 Erro na linha 2: erro de sintaxe, fim de linha inesperado
 Erro na linha 3: erro de sintaxe, '=' inesperado
 Erro na linha 4: erro de sintaxe, 'print' inesperado
-Erro na linha 5: erro de sintaxe, texto inesperado; esperado: fim de linha
+Erro na linha 5: erro de sintaxe, texto inesperado; esperado: fim de linha ou ','
 Erro na linha 6: erro de sintaxe, caractere inválido '@' inesperado; esperado: '='
 Erro na linha 7: erro de sintaxe, número '3' inesperado; esperado: '='
 Erro na linha 8: erro de sintaxe, '>' inesperado
-Erro na linha 9: erro de sintaxe, ',' inesperado; esperado: ')'
+Erro na linha 9: erro de sintaxe, ',' inesperado
 o programa continua após erros de sintaxe: 1
