@@ -83,6 +83,14 @@ Ast *ast_negate(Ast *operand, int line)
     return node;
 }
 
+Ast *ast_not(Ast *operand, int line)
+{
+    Ast *node = ast_new(NODE_NOT, line);
+
+    node->left = operand;
+    return node;
+}
+
 Ast *ast_variable(Symbol *symbol, int line)
 {
     Ast *node = ast_new(NODE_VARIABLE, line);
@@ -150,7 +158,15 @@ Ast *ast_append(Ast *list, Ast *item)
 static double eval_binary(const Ast *node)
 {
     double left = ast_eval(node->left);
-    double right = ast_eval(node->right);
+    double right;
+
+    /* The right side of and/or is evaluated only when it is needed. */
+    if (node->op == OP_AND)
+        return left != 0.0 && ast_eval(node->right) != 0.0;
+    if (node->op == OP_OR)
+        return left != 0.0 || ast_eval(node->right) != 0.0;
+
+    right = ast_eval(node->right);
 
     switch (node->op) {
     case '+': return left + right;
@@ -224,6 +240,8 @@ double ast_eval(const Ast *node)
         return eval_binary(node);
     case NODE_NEGATE:
         return -ast_eval(node->left);
+    case NODE_NOT:
+        return ast_eval(node->left) == 0.0;
     case NODE_VARIABLE:
         if (!node->symbol->defined) {
             runtime_error(node->line, "variável '%s' não definida", node->symbol->name);

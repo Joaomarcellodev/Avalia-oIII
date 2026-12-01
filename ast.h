@@ -8,6 +8,7 @@ typedef enum {
     NODE_NUMBER,    /* numeric literal                         */
     NODE_BINARY,    /* binary operation: left op right         */
     NODE_NEGATE,    /* unary minus applied to left             */
+    NODE_NOT,       /* logical negation of left                */
     NODE_VARIABLE,  /* reference to a variable                 */
     NODE_ASSIGN,    /* symbol = left                           */
     NODE_STRING,    /* string literal, only valid inside print */
@@ -24,7 +25,9 @@ enum {
     OP_EQ = 256,    /* == */
     OP_NE,          /* != */
     OP_LE,          /* <= */
-    OP_GE           /* >= */
+    OP_GE,          /* >= */
+    OP_AND,         /* and */
+    OP_OR           /* or  */
 };
 
 /* Built-in mathematical functions. */
@@ -48,6 +51,7 @@ typedef struct Ast {
 Ast *ast_number(double value, int line);
 Ast *ast_binary(int op, Ast *left, Ast *right, int line);
 Ast *ast_negate(Ast *operand, int line);
+Ast *ast_not(Ast *operand, int line);
 Ast *ast_variable(Symbol *symbol, int line);
 Ast *ast_assign(Symbol *symbol, Ast *value, int line);
 Ast *ast_string(char *text, int line);

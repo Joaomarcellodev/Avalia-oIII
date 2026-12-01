@@ -45,12 +45,18 @@ int syntax_error_count(void);
 %token NE                  "'!='"
 %token LE                  "'<='"
 %token GE                  "'>='"
+%token AND                 "'and'"
+%token OR                  "'or'"
+%token NOT                 "'not'"
 
 %type <node> stmt simple_stmt if_stmt print_args print_arg expr args arg_list
 
 %destructor { ast_free($$); } <node>
 %destructor { free($$); } <name> <text>
 
+%left OR
+%left AND
+%right NOT
 %nonassoc '<' '>' LE GE EQ NE
 %left '+' '-'
 %left '*' '/' '%'
@@ -115,6 +121,9 @@ expr
     | expr GE expr      { $$ = ast_binary(OP_GE, $1, $3, @2.first_line); }
     | expr EQ expr      { $$ = ast_binary(OP_EQ, $1, $3, @2.first_line); }
     | expr NE expr      { $$ = ast_binary(OP_NE, $1, $3, @2.first_line); }
+    | expr AND expr     { $$ = ast_binary(OP_AND, $1, $3, @2.first_line); }
+    | expr OR expr      { $$ = ast_binary(OP_OR, $1, $3, @2.first_line); }
+    | NOT expr          { $$ = ast_not($2, @1.first_line); }
     | '-' expr %prec UMINUS { $$ = ast_negate($2, @1.first_line); }
     | IDENT             { $$ = ast_variable(symtab_lookup($1), @1.first_line); free($1); }
     | FUNCTION '(' args ')' { $$ = ast_call($1, $3, @1.first_line); }
