@@ -80,6 +80,7 @@ LETTER  [A-Za-z_]
 
 \n      { line_number++; return NEWLINE; }
 [ \t\r]+ { /* ignore whitespace */ }
+"#".*   { /* comments go until the end of the line */ }
 
 .       { return yytext[0]; }
 
