@@ -1,0 +1,10 @@
+r = sqrt(2)
+print "Raiz de 2 =", r
+print pow(r, 2)
+print sqrt(16), sqrt(0), sqrt(0.25)
+print pow(2, 10), pow(2, -1), pow(-2, 3), pow(9, 0.5)
+print pow(sqrt(9), 3)
+print sqrt(pow(3, 2) + pow(4, 2))
+lado = 5
+area = pow(lado, 2)
+if sqrt(area) == lado print "lado conferido:", sqrt(area)
