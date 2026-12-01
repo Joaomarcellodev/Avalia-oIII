@@ -175,7 +175,7 @@ static double eval_binary(const Ast *node)
 
 static double eval_call(const Ast *node)
 {
-    double args[2];
+    double args[2], result;
     int count = 0;
     const Ast *argument;
 
@@ -191,12 +191,24 @@ static double eval_call(const Ast *node)
     count = 0;
     for (argument = node->left; argument != NULL; argument = argument->next)
         args[count++] = ast_eval(argument);
+    if (failed)
+        return 0.0;
 
     switch ((Builtin) node->op) {
     case BUILTIN_SQRT:
+        if (args[0] < 0.0) {
+            runtime_error(node->line, "raiz quadrada de número negativo (%.10g)", args[0]);
+            return 0.0;
+        }
         return sqrt(args[0]);
     case BUILTIN_POW:
-        return pow(args[0], args[1]);
+        result = pow(args[0], args[1]);
+        if (!isfinite(result)) {
+            runtime_error(node->line, "pow(%.10g, %.10g) não possui resultado real",
+                          args[0], args[1]);
+            return 0.0;
+        }
+        return result;
     }
     return 0.0;
 }
