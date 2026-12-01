@@ -118,5 +118,6 @@ arg_list
 
 void yyerror(const char *message)
 {
+    fflush(stdout);
     fprintf(stderr, "Erro na linha %d: %s\n", yylloc.first_line, message);
 }

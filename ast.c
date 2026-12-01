@@ -30,6 +30,8 @@ static void runtime_error(int line, const char *format, ...)
     failed = 1;
     error_count++;
 
+    /* Keeps messages in order with the output when both are redirected. */
+    fflush(stdout);
     fprintf(stderr, "Erro na linha %d: ", line);
     va_start(args, format);
     vfprintf(stderr, format, args);
