@@ -237,9 +237,11 @@ double ast_eval(const Ast *node)
     return 0.0;
 }
 
+/* Numbers are shown with up to 10 significant digits, without trailing zeros. */
 static void print_number(double value)
 {
-    printf("%.10g", value);
+    /* Adding zero turns -0 into 0. */
+    printf("%.10g", value + 0.0);
 }
 
 /*
