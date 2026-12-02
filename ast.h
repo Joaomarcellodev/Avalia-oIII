@@ -14,7 +14,8 @@ typedef enum {
     NODE_STRING,    /* string literal, only valid inside print */
     NODE_PRINT,     /* print statement, left is the first argument */
     NODE_IF,        /* if left is true, executes right         */
-    NODE_CALL       /* built-in function op applied to left    */
+    NODE_CALL,      /* built-in function op applied to left    */
+    NODE_BLOCK      /* statements of left, linked by next      */
 } NodeType;
 
 /*
@@ -58,6 +59,7 @@ Ast *ast_string(char *text, int line);
 Ast *ast_print(Ast *arguments, int line);
 Ast *ast_if(Ast *condition, Ast *body, int line);
 Ast *ast_call(Builtin function, Ast *arguments, int line);
+Ast *ast_block(Ast *statements, int line);
 
 /* Appends item to the end of the list and returns the list. */
 Ast *ast_append(Ast *list, Ast *item);

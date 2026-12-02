@@ -143,6 +143,14 @@ Ast *ast_call(Builtin function, Ast *arguments, int line)
     return node;
 }
 
+Ast *ast_block(Ast *statements, int line)
+{
+    Ast *node = ast_new(NODE_BLOCK, line);
+
+    node->left = statements;
+    return node;
+}
+
 Ast *ast_append(Ast *list, Ast *item)
 {
     Ast *last = list;
@@ -316,6 +324,7 @@ static void exec_print(const Ast *node)
 
 void ast_exec(const Ast *node)
 {
+    const Ast *statement;
     double value;
 
     failed = 0;
@@ -335,6 +344,11 @@ void ast_exec(const Ast *node)
         value = ast_eval(node->left);
         if (!failed && value != 0.0)
             ast_exec(node->right);
+        break;
+    case NODE_BLOCK:
+        /* A failing statement stops the rest of the block. */
+        for (statement = node->left; statement != NULL && !failed; statement = statement->next)
+            ast_exec(statement);
         break;
     default:
         fprintf(stderr, "internal error: node %d is not a statement\n", node->type);
