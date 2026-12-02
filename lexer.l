@@ -63,6 +63,11 @@ LETTER  [A-Za-z_]
 "sqrt"  { yylval.function = BUILTIN_SQRT; return FUNCTION; }
 "pow"   { yylval.function = BUILTIN_POW; return FUNCTION; }
 
+\"([^"\\\n]|\\.)*\\?  {
+            lexical_error(line_number, "texto sem aspas de fechamento");
+            return LEXICAL_ERROR;
+        }
+
 {LETTER}({LETTER}|{DIGIT})*  { yylval.name = strdup(yytext); return IDENT; }
 
 "+"     { return '+'; }
@@ -87,7 +92,13 @@ LETTER  [A-Za-z_]
 [ \t\r]+ { /* ignore whitespace */ }
 "#".*   { /* comments go until the end of the line */ }
 
-.       { return yytext[0]; }
+.       {
+            char message[64];
+
+            snprintf(message, sizeof message, "caractere inválido '%s'", yytext);
+            lexical_error(line_number, message);
+            return LEXICAL_ERROR;
+        }
 
 <<EOF>> {
             /* A last line without a line break still ends a statement. */

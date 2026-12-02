@@ -20,6 +20,12 @@ static int syntax_errors;
 %code provides {
 /* Number of syntax errors reported while parsing. */
 int syntax_error_count(void);
+
+/*
+ * Reports an error found by the scanner, which then returns LEXICAL_ERROR
+ * so that the parser skips the rest of the line.
+ */
+void lexical_error(int line, const char *message);
 }
 
 %locations
@@ -48,6 +54,7 @@ int syntax_error_count(void);
 %token AND                 "'and'"
 %token OR                  "'or'"
 %token NOT                 "'not'"
+%token LEXICAL_ERROR       "erro léxico"
 
 %type <node> stmt simple_stmt if_stmt if_body block stmt_seq print_args print_arg expr args arg_list
 
@@ -199,6 +206,10 @@ static int yyreport_syntax_error(const yypcontext_t *context)
     yysymbol_kind_t unexpected = yypcontext_token(context);
     int count = yypcontext_expected_tokens(context, expected, MAX_EXPECTED);
 
+    /* The scanner has already explained what is wrong with the line. */
+    if (unexpected == YYSYMBOL_LEXICAL_ERROR)
+        return 0;
+
     syntax_errors++;
     fflush(stdout);
     fprintf(stderr, "Erro na linha %d: erro de sintaxe", yypcontext_location(context)->first_line);
@@ -219,6 +230,13 @@ static int yyreport_syntax_error(const yypcontext_t *context)
     }
     fputc('\n', stderr);
     return 0;
+}
+
+void lexical_error(int line, const char *message)
+{
+    syntax_errors++;
+    fflush(stdout);
+    fprintf(stderr, "Erro na linha %d: %s\n", line, message);
 }
 
 void yyerror(const char *message)
