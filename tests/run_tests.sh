@@ -39,6 +39,17 @@ for input in "$DIR"/*.mini; do
     rm -f "$actual"
 done
 
+# Reading from standard input must give the same result as reading the file.
+if [ "$1" != "--update" ]; then
+    if "$BIN" < "$DIR/assignment_example.mini" 2>&1 | cmp -s - "$EXPECTED/assignment_example.out"; then
+        echo "PASS     stdin"
+        passed=$((passed + 1))
+    else
+        echo "FAIL     stdin"
+        failed=$((failed + 1))
+    fi
+fi
+
 if [ "$1" != "--update" ]; then
     echo
     echo "$passed passed, $failed failed"
