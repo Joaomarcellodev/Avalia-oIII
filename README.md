@@ -104,15 +104,15 @@ uma expressão é um erro.
 
 ### Expressões
 
-| Operadores               | Significado                         | Precedência |
-|--------------------------|-------------------------------------|-------------|
-| `-x` `( )`               | menos unário, parênteses            | maior       |
-| `*` `/` `%`              | multiplicação, divisão, resto       |             |
-| `+` `-`                  | soma, subtração                     |             |
-| `<` `>` `<=` `>=` `==` `!=` | comparação (resulta em 1 ou 0)   |             |
-| `not`                    | negação lógica                      |             |
-| `and`                    | "e" lógico                          |             |
-| `or`                     | "ou" lógico                         | menor       |
+| Operadores                  | Significado                    | Precedência |
+|-----------------------------|--------------------------------|-------------|
+| `-x` `( )`                  | menos unário, parênteses       | maior       |
+| `*` `/` `%`                 | multiplicação, divisão, resto  |             |
+| `+` `-`                     | soma, subtração                |             |
+| `<` `>` `<=` `>=` `==` `!=` | comparação (resulta em 1 ou 0) |             |
+| `not`                       | negação lógica                 |             |
+| `and`                       | "e" lógico                     |             |
+| `or`                        | "ou" lógico                    | menor       |
 
 Números podem ser escritos como `3`, `2.5`, `.5` ou `1e3`. Na impressão,
 números inteiros aparecem sem casas decimais e os demais com até 10 dígitos
@@ -232,18 +232,18 @@ mensagens de erro) com o arquivo correspondente em `tests/expected/`. Também
 verifica a leitura pela entrada padrão e os códigos de saída. Os testes cobrem
 cada funcionalidade separadamente:
 
-| Arquivo                  | Funcionalidade                                  |
-|--------------------------|-------------------------------------------------|
-| `expressions.mini`       | operações matemáticas, precedência e números    |
-| `variables.mini`         | criação e uso de variáveis                      |
-| `print.mini`             | `print` com textos, variáveis e expressões      |
-| `conditionals.mini`      | `if` com atribuição e impressão                 |
-| `functions.mini`         | `sqrt` e `pow`                                  |
-| `logical.mini`           | `and`, `or` e `not`                             |
-| `blocks.mini`            | blocos entre chaves no `if`                     |
-| `runtime_errors.mini`    | erros de execução                               |
-| `syntax_errors.mini`     | erros léxicos e de sintaxe                      |
-| `assignment_example.mini`| programa de exemplo do enunciado                |
+| Arquivo                   | Funcionalidade                                 |
+|---------------------------|------------------------------------------------|
+| `expressions.mini`        | operações matemáticas, precedência e números   |
+| `variables.mini`          | criação e uso de variáveis                     |
+| `print.mini`              | `print` com textos, variáveis e expressões     |
+| `conditionals.mini`       | `if` com atribuição e impressão                |
+| `functions.mini`          | `sqrt` e `pow`                                 |
+| `logical.mini`            | `and`, `or` e `not`                            |
+| `blocks.mini`             | blocos entre chaves no `if`                    |
+| `runtime_errors.mini`     | erros de execução                              |
+| `syntax_errors.mini`      | erros léxicos e de sintaxe                     |
+| `assignment_example.mini` | programa de exemplo do enunciado               |
 
 Para regenerar as saídas esperadas depois de uma mudança intencional:
 `sh tests/run_tests.sh --update`.
