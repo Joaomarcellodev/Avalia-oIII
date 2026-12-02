@@ -265,11 +265,19 @@ double ast_eval(const Ast *node)
     return 0.0;
 }
 
-/* Numbers are shown with up to 10 significant digits, without trailing zeros. */
+/*
+ * Whole numbers are shown with all of their digits; other numbers with up
+ * to 10 significant digits, without trailing zeros.
+ */
 static void print_number(double value)
 {
     /* Adding zero turns -0 into 0. */
-    printf("%.10g", value + 0.0);
+    value += 0.0;
+
+    if (value == floor(value) && fabs(value) < 1e15)
+        printf("%.0f", value);
+    else
+        printf("%.10g", value);
 }
 
 /*
