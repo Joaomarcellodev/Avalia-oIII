@@ -49,7 +49,7 @@ int syntax_error_count(void);
 %token OR                  "'or'"
 %token NOT                 "'not'"
 
-%type <node> stmt simple_stmt if_stmt print_args print_arg expr args arg_list
+%type <node> stmt simple_stmt if_stmt if_body block stmt_seq print_args print_arg expr args arg_list
 
 %destructor { ast_free($$); } <node>
 %destructor { free($$); } <name> <text>
@@ -85,12 +85,37 @@ stmt
  * be written on the same line as the condition or on the following line.
  */
 if_stmt
-    : IF expr opt_newlines simple_stmt  { $$ = ast_if($2, $4, @1.first_line); }
+    : IF expr opt_newlines if_body  { $$ = ast_if($2, $4, @1.first_line); }
+    ;
+
+if_body
+    : simple_stmt
+    | block
+    ;
+
+/*
+ * A block groups several assignments and prints between braces, one per
+ * line. Nested ifs are not accepted, as required by the assignment.
+ */
+block
+    : '{' opt_newlines '}'                  { $$ = ast_block(NULL, @1.first_line); }
+    | '{' opt_newlines stmt_seq newlines '}' { $$ = ast_block($3, @1.first_line); }
+    | '{' opt_newlines stmt_seq '}'          { $$ = ast_block($3, @1.first_line); }
+    ;
+
+stmt_seq
+    : simple_stmt
+    | stmt_seq newlines simple_stmt     { $$ = ast_append($1, $3); }
     ;
 
 opt_newlines
     : /* empty */
     | opt_newlines NEWLINE
+    ;
+
+newlines
+    : NEWLINE
+    | newlines NEWLINE
     ;
 
 simple_stmt
