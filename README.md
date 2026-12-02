@@ -176,3 +176,76 @@ Erro na linha 4: variável 'x' não definida
 Erro na linha 5: divisão por zero
 Erro na linha 6: raiz quadrada de número negativo (-1)
 ```
+
+## Implementação
+
+| Arquivo              | Responsabilidade                                                     |
+|----------------------|----------------------------------------------------------------------|
+| `lexer.l`            | análise léxica (Flex): números, textos, identificadores, palavras reservadas, operadores, comentários e fim de linha |
+| `parser.y`           | gramática (Bison), construção da árvore sintática e mensagens de erro de sintaxe |
+| `ast.c`, `ast.h`     | árvore sintática abstrata: avaliação das expressões e execução das instruções |
+| `symtab.c`, `symtab.h` | tabela de símbolos (tabela hash) com as variáveis do programa      |
+| `main.c`             | linha de comando: leitura do arquivo ou da entrada padrão            |
+
+O funcionamento segue a organização dos exemplos de calculadora do livro texto
+(*flex & bison*, John Levine):
+
+1. O **Flex** transforma o texto em tokens. Palavras reservadas (`print`, `if`,
+   `and`, `or`, `not`, `sqrt`, `pow`) são reconhecidas antes dos
+   identificadores, e cada token guarda a linha em que começa.
+2. O **Bison** reconhece as instruções e, nas ações semânticas, monta uma
+   **árvore sintática** para cada uma. A precedência dos operadores é declarada
+   com `%left`, `%right` e `%nonassoc`.
+3. Ao final de cada instrução (ou de um `if` completo, com seu corpo), a árvore
+   é **executada** e liberada. Assim o `if` só executa o corpo depois de avaliar
+   a condição.
+4. Erros de execução interrompem apenas a instrução atual; erros de sintaxe são
+   recuperados com o token `error`, descartando o restante da linha.
+
+### Gramática
+
+```
+program      : (line)*
+line         : NEWLINE | stmt NEWLINE | error NEWLINE
+stmt         : simple_stmt | if_stmt
+if_stmt      : IF expr NEWLINE* if_body
+if_body      : simple_stmt | block
+block        : '{' NEWLINE* (simple_stmt (NEWLINE+ simple_stmt)* NEWLINE*)? '}'
+simple_stmt  : IDENT '=' expr | PRINT print_arg (',' print_arg)*
+print_arg    : STRING | expr
+expr         : NUMBER | IDENT | FUNCTION '(' args ')' | '(' expr ')'
+             | '-' expr | NOT expr | expr op expr
+args         : (expr (',' expr)*)?
+```
+
+Apenas `simple_stmt` (atribuição e `print`) pode aparecer no corpo de um `if`,
+o que garante pela própria gramática a regra do enunciado.
+
+## Testes
+
+```sh
+make test
+```
+
+Executa cada programa de `tests/*.mini` e compara a saída (incluindo as
+mensagens de erro) com o arquivo correspondente em `tests/expected/`. Também
+verifica a leitura pela entrada padrão e os códigos de saída. Os testes cobrem
+cada funcionalidade separadamente:
+
+| Arquivo                  | Funcionalidade                                  |
+|--------------------------|-------------------------------------------------|
+| `expressions.mini`       | operações matemáticas, precedência e números    |
+| `variables.mini`         | criação e uso de variáveis                      |
+| `print.mini`             | `print` com textos, variáveis e expressões      |
+| `conditionals.mini`      | `if` com atribuição e impressão                 |
+| `functions.mini`         | `sqrt` e `pow`                                  |
+| `logical.mini`           | `and`, `or` e `not`                             |
+| `blocks.mini`            | blocos entre chaves no `if`                     |
+| `runtime_errors.mini`    | erros de execução                               |
+| `syntax_errors.mini`     | erros léxicos e de sintaxe                      |
+| `assignment_example.mini`| programa de exemplo do enunciado                |
+
+Para regenerar as saídas esperadas depois de uma mudança intencional:
+`sh tests/run_tests.sh --update`.
+
+Outros programas de exemplo estão em `examples/`.
