@@ -1,0 +1,21 @@
+# Medidas de figuras geométricas usando sqrt e pow
+pi = 3.14159265359
+
+raio = 3
+print "Círculo de raio", raio
+print "  área:", pi * pow(raio, 2)
+print "  perímetro:", 2 * pi * raio
+
+cateto1 = 3
+cateto2 = 4
+hipotenusa = sqrt(pow(cateto1, 2) + pow(cateto2, 2))
+print "Triângulo retângulo de catetos", cateto1, "e", cateto2
+print "  hipotenusa:", hipotenusa
+
+lado = 2
+print "Cubo de lado", lado
+print "  volume:", pow(lado, 3)
+print "  diagonal:", lado * sqrt(3)
+
+if hipotenusa == 5
+    print "3, 4 e 5 formam um terno pitagórico"
