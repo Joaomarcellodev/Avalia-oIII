@@ -1,0 +1,22 @@
+# Raízes de uma equação do segundo grau: a*x^2 + b*x + c = 0
+a = 1
+b = -5
+c = 6
+
+print "Equação:", a, "x² +", b, "x +", c, "= 0"
+
+delta = pow(b, 2) - 4 * a * c
+print "Delta =", delta
+
+if delta < 0
+    print "A equação não possui raízes reais"
+
+if delta == 0
+    print "Raiz única:", -b / (2 * a)
+
+if delta > 0 {
+    x1 = (-b + sqrt(delta)) / (2 * a)
+    x2 = (-b - sqrt(delta)) / (2 * a)
+    print "x1 =", x1
+    print "x2 =", x2
+}
