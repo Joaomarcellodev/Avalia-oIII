@@ -7,4 +7,5 @@ x @ 2
 c 3
 if 1 > 2 > 3 print "comparações não podem ser encadeadas"
 print pow(, 2)
+print "texto sem fechar
 print "o programa continua após erros de sintaxe:", a
