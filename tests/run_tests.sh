@@ -50,6 +50,31 @@ if [ "$1" != "--update" ]; then
     fi
 fi
 
+# Checks the exit status of a command: check <name> <expected> <command...>
+check_status() {
+    name=$1
+    expected=$2
+    shift 2
+    "$@" > /dev/null 2>&1
+    status=$?
+    if [ "$status" -eq "$expected" ]; then
+        echo "PASS     $name"
+        passed=$((passed + 1))
+    else
+        echo "FAIL     $name (exit status $status, expected $expected)"
+        failed=$((failed + 1))
+    fi
+}
+
+if [ "$1" != "--update" ]; then
+    check_status "status: valid program"  0 "$BIN" "$DIR/assignment_example.mini"
+    check_status "status: runtime errors" 1 "$BIN" "$DIR/runtime_errors.mini"
+    check_status "status: syntax errors"  1 "$BIN" "$DIR/syntax_errors.mini"
+    check_status "status: missing file"   1 "$BIN" "$DIR/does_not_exist.mini"
+    check_status "status: help"           0 "$BIN" --help
+    check_status "status: extra argument" 1 "$BIN" a b
+fi
+
 if [ "$1" != "--update" ]; then
     echo
     echo "$passed passed, $failed failed"
