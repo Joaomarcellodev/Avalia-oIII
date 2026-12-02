@@ -26,10 +26,14 @@ main.o: main.c ast.h parser.tab.h symtab.h
 ast.o: ast.c ast.h symtab.h
 symtab.o: symtab.c symtab.h
 
+# Runs the example program from the assignment.
+run: $(TARGET)
+	./$(TARGET) examples/exemplo.mini
+
 test: $(TARGET)
 	sh tests/run_tests.sh
 
 clean:
 	rm -f $(TARGET) lex.yy.c parser.tab.c parser.tab.h parser.output *.o
 
-.PHONY: all test clean
+.PHONY: all run test clean
