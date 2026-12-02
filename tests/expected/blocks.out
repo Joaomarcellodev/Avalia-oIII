@@ -1,0 +1,10 @@
+a é maior que b
+diferença: 6
+a continua valendo 9
+bloco em uma linha
+chave na linha seguinte
+um erro interrompe o restante do bloco
+Erro na linha 29: divisão por zero
+Erro na linha 34: erro de sintaxe, 'if' inesperado; esperado: identificador ou fim de linha ou 'print' ou '}'
+Erro na linha 35: erro de sintaxe, '}' inesperado
+fim

@@ -1,0 +1,36 @@
+# Blocos entre chaves no if (funcionalidade adicional)
+a = 9
+b = 3
+
+if a > b {
+    print "a é maior que b"
+    diferenca = a - b
+
+    print "diferença:", diferenca
+}
+
+if a < b {
+    print "nunca impresso"
+    a = 0
+}
+print "a continua valendo", a
+
+if a > 0 { print "bloco em uma linha" }
+
+if a > 0
+{
+    print "chave na linha seguinte"
+}
+
+if a > 0 {}
+
+if a > 0 {
+    print "um erro interrompe o restante do bloco"
+    x = a / 0
+    print "nunca impresso"
+}
+
+if a > 0 {
+    if b > 0 print "if aninhado não é permitido"
+}
+print "fim"
