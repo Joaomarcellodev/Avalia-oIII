@@ -1,0 +1,27 @@
+# Situação de um aluno a partir das notas e da frequência
+n1 = 6.5
+n2 = 8
+n3 = 7.25
+aulas = 80
+faltas = 12
+
+media = (n1 + n2 + n3) / 3
+frequencia = (aulas - faltas) / aulas * 100
+
+print "Média:", media
+print "Frequência:", frequencia, "%"
+
+situacao = 0
+if media >= 7 and frequencia >= 75
+    situacao = 1
+if media >= 4 and media < 7 and frequencia >= 75
+    situacao = 2
+
+if situacao == 1
+    print "Situação: aprovado"
+if situacao == 2 {
+    nota_final = 10 - media
+    print "Situação: prova final, precisa de", nota_final
+}
+if situacao == 0
+    print "Situação: reprovado"
