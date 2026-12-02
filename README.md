@@ -34,6 +34,13 @@ Gera o executável `minilang`. Para apagar os arquivos gerados:
 make clean
 ```
 
+Para gerar o pacote compactado de entrega (`trabalho-pratico-3-minilang.zip`),
+com o código-fonte, os testes e os exemplos:
+
+```sh
+make dist
+```
+
 ## Uso
 
 Passando o arquivo do programa como argumento:
