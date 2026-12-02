@@ -78,8 +78,8 @@ program
 
 line
     : NEWLINE
-    | stmt NEWLINE      { ast_exec($1); ast_free($1); }
-    | error NEWLINE     { yyerrok; /* skips the rest of the line */ }
+    | stmt NEWLINE   { ast_exec($1); ast_free($1); }
+    | error NEWLINE  { yyerrok; /* skips the rest of the line */ }
     ;
 
 stmt
@@ -105,14 +105,14 @@ if_body
  * line. Nested ifs are not accepted, as required by the assignment.
  */
 block
-    : '{' opt_newlines '}'                  { $$ = ast_block(NULL, @1.first_line); }
-    | '{' opt_newlines stmt_seq newlines '}' { $$ = ast_block($3, @1.first_line); }
-    | '{' opt_newlines stmt_seq '}'          { $$ = ast_block($3, @1.first_line); }
+    : '{' opt_newlines '}'                    { $$ = ast_block(NULL, @1.first_line); }
+    | '{' opt_newlines stmt_seq newlines '}'  { $$ = ast_block($3, @1.first_line); }
+    | '{' opt_newlines stmt_seq '}'           { $$ = ast_block($3, @1.first_line); }
     ;
 
 stmt_seq
     : simple_stmt
-    | stmt_seq newlines simple_stmt     { $$ = ast_append($1, $3); }
+    | stmt_seq newlines simple_stmt  { $$ = ast_append($1, $3); }
     ;
 
 opt_newlines
@@ -136,40 +136,40 @@ print_args
     ;
 
 print_arg
-    : STRING            { $$ = ast_string($1, @1.first_line); }
+    : STRING  { $$ = ast_string($1, @1.first_line); }
     | expr
     ;
 
 expr
-    : NUMBER            { $$ = ast_number($1, @1.first_line); }
-    | expr '+' expr     { $$ = ast_binary('+', $1, $3, @2.first_line); }
-    | expr '-' expr     { $$ = ast_binary('-', $1, $3, @2.first_line); }
-    | expr '*' expr     { $$ = ast_binary('*', $1, $3, @2.first_line); }
-    | expr '/' expr     { $$ = ast_binary('/', $1, $3, @2.first_line); }
-    | expr '%' expr     { $$ = ast_binary('%', $1, $3, @2.first_line); }
-    | expr '<' expr     { $$ = ast_binary('<', $1, $3, @2.first_line); }
-    | expr '>' expr     { $$ = ast_binary('>', $1, $3, @2.first_line); }
-    | expr LE expr      { $$ = ast_binary(OP_LE, $1, $3, @2.first_line); }
-    | expr GE expr      { $$ = ast_binary(OP_GE, $1, $3, @2.first_line); }
-    | expr EQ expr      { $$ = ast_binary(OP_EQ, $1, $3, @2.first_line); }
-    | expr NE expr      { $$ = ast_binary(OP_NE, $1, $3, @2.first_line); }
-    | expr AND expr     { $$ = ast_binary(OP_AND, $1, $3, @2.first_line); }
-    | expr OR expr      { $$ = ast_binary(OP_OR, $1, $3, @2.first_line); }
-    | NOT expr          { $$ = ast_not($2, @1.first_line); }
-    | '-' expr %prec UMINUS { $$ = ast_negate($2, @1.first_line); }
-    | IDENT             { $$ = ast_variable(symtab_lookup($1), @1.first_line); free($1); }
-    | FUNCTION '(' args ')' { $$ = ast_call($1, $3, @1.first_line); }
-    | '(' expr ')'      { $$ = $2; }
+    : NUMBER                 { $$ = ast_number($1, @1.first_line); }
+    | expr '+' expr          { $$ = ast_binary('+', $1, $3, @2.first_line); }
+    | expr '-' expr          { $$ = ast_binary('-', $1, $3, @2.first_line); }
+    | expr '*' expr          { $$ = ast_binary('*', $1, $3, @2.first_line); }
+    | expr '/' expr          { $$ = ast_binary('/', $1, $3, @2.first_line); }
+    | expr '%' expr          { $$ = ast_binary('%', $1, $3, @2.first_line); }
+    | expr '<' expr          { $$ = ast_binary('<', $1, $3, @2.first_line); }
+    | expr '>' expr          { $$ = ast_binary('>', $1, $3, @2.first_line); }
+    | expr LE expr           { $$ = ast_binary(OP_LE, $1, $3, @2.first_line); }
+    | expr GE expr           { $$ = ast_binary(OP_GE, $1, $3, @2.first_line); }
+    | expr EQ expr           { $$ = ast_binary(OP_EQ, $1, $3, @2.first_line); }
+    | expr NE expr           { $$ = ast_binary(OP_NE, $1, $3, @2.first_line); }
+    | expr AND expr          { $$ = ast_binary(OP_AND, $1, $3, @2.first_line); }
+    | expr OR expr           { $$ = ast_binary(OP_OR, $1, $3, @2.first_line); }
+    | NOT expr               { $$ = ast_not($2, @1.first_line); }
+    | '-' expr %prec UMINUS  { $$ = ast_negate($2, @1.first_line); }
+    | IDENT                  { $$ = ast_variable(symtab_lookup($1), @1.first_line); free($1); }
+    | FUNCTION '(' args ')'  { $$ = ast_call($1, $3, @1.first_line); }
+    | '(' expr ')'           { $$ = $2; }
     ;
 
 args
-    : /* empty */       { $$ = NULL; }
+    : /* empty */  { $$ = NULL; }
     | arg_list
     ;
 
 arg_list
     : expr
-    | arg_list ',' expr { $$ = ast_append($1, $3); }
+    | arg_list ',' expr  { $$ = ast_append($1, $3); }
     ;
 
 %%
