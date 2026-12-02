@@ -52,10 +52,10 @@ EXP     [eE][+-]?{DIGIT}+
 
 %%
 
-{DIGIT}+("."{DIGIT}*)?{EXP}?  |
-"."{DIGIT}+{EXP}?               { yylval.number = atof(yytext); return NUMBER; }
+{DIGIT}+("."{DIGIT}*)?{EXP}? |
+"."{DIGIT}+{EXP}?       { yylval.number = atof(yytext); return NUMBER; }
 
-\"([^"\\\n]|\\.)*\"  { yylval.text = unescape(yytext + 1, yyleng - 2); return STRING; }
+\"([^"\\\n]|\\.)*\"   { yylval.text = unescape(yytext + 1, yyleng - 2); return STRING; }
 
 "print" { return PRINT; }
 "if"    { return IF; }
@@ -70,7 +70,7 @@ EXP     [eE][+-]?{DIGIT}+
             return LEXICAL_ERROR;
         }
 
-{LETTER}({LETTER}|{DIGIT})*  { yylval.name = strdup(yytext); return IDENT; }
+{LETTER}({LETTER}|{DIGIT})* { yylval.name = strdup(yytext); return IDENT; }
 
 "+"     { return '+'; }
 "-"     { return '-'; }
@@ -90,9 +90,9 @@ EXP     [eE][+-]?{DIGIT}+
 "("     { return '('; }
 ")"     { return ')'; }
 
-\n      { line_number++; return NEWLINE; }
-[ \t\r]+ { /* ignore whitespace */ }
-"#".*   { /* comments go until the end of the line */ }
+\n          { line_number++; return NEWLINE; }
+[ \t\r]+    { /* ignore whitespace */ }
+"#".*       { /* comments go until the end of the line */ }
 
 .       {
             char message[64];
