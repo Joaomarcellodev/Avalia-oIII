@@ -4,6 +4,9 @@ LDLIBS  = -lm
 LEX     = flex
 YACC    = bison
 TARGET  = minilang
+DIST    = trabalho-pratico-3-minilang
+SOURCES = Makefile README.md lexer.l parser.y main.c \
+          ast.c ast.h symtab.c symtab.h
 
 OBJS    = main.o parser.tab.o lex.yy.o ast.o symtab.o
 
@@ -33,7 +36,17 @@ run: $(TARGET)
 test: $(TARGET)
 	sh tests/run_tests.sh
 
+# Compressed package with the source files, as required for delivery.
+dist: clean
+	rm -rf $(DIST) $(DIST).zip
+	mkdir $(DIST)
+	cp $(SOURCES) $(DIST)/
+	cp -r tests examples $(DIST)/
+	zip -qr $(DIST).zip $(DIST)
+	rm -rf $(DIST)
+	@echo "Created $(DIST).zip"
+
 clean:
 	rm -f $(TARGET) lex.yy.c parser.tab.c parser.tab.h parser.output *.o
 
-.PHONY: all run test clean
+.PHONY: all run test dist clean
