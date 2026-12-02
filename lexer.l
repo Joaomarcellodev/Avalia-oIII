@@ -48,10 +48,12 @@ static char *unescape(const char *text, int length)
 
 DIGIT   [0-9]
 LETTER  [A-Za-z_]
+EXP     [eE][+-]?{DIGIT}+
 
 %%
 
-{DIGIT}+("."{DIGIT}+)?  { yylval.number = atof(yytext); return NUMBER; }
+{DIGIT}+("."{DIGIT}*)?{EXP}?  |
+"."{DIGIT}+{EXP}?               { yylval.number = atof(yytext); return NUMBER; }
 
 \"([^"\\\n]|\\.)*\"  { yylval.text = unescape(yytext + 1, yyleng - 2); return STRING; }
 
