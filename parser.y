@@ -187,8 +187,6 @@ static void print_symbol(FILE *out, yysymbol_kind_t symbol)
 
     if (symbol == YYSYMBOL_YYEOF)
         fputs("fim do programa", out);
-    else if (symbol == YYSYMBOL_YYUNDEF)
-        fputs("caractere inválido", out);
     else if (length >= 2 && name[0] == '"')
         fprintf(out, "%.*s", (int) (length - 2), name + 1);
     else
@@ -217,8 +215,7 @@ static int yyreport_syntax_error(const yypcontext_t *context)
     if (unexpected != YYSYMBOL_YYEMPTY) {
         fputs(", ", stderr);
         print_symbol(stderr, unexpected);
-        if (unexpected == YYSYMBOL_IDENT || unexpected == YYSYMBOL_NUMBER
-            || unexpected == YYSYMBOL_YYUNDEF)
+        if (unexpected == YYSYMBOL_IDENT || unexpected == YYSYMBOL_NUMBER)
             fprintf(stderr, " '%s'", yytext);
         fputs(" inesperado", stderr);
     }
